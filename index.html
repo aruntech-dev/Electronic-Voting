@@ -5,20 +5,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SchoolVote</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  font-family:Arial,sans-serif;
  background:linear-gradient(135deg,#0b1020,#171332);
  color:white;
 }
+
 header{
  text-align:center;
  padding:25px;
  background:#111a30;
 }
+
 header h1{margin:0 0 8px}
+
 nav{
  display:flex;
  justify-content:center;
@@ -26,6 +31,7 @@ nav{
  flex-wrap:wrap;
  padding:15px;
 }
+
 button{
  background:#7c5cff;
  color:white;
@@ -35,10 +41,17 @@ button{
  cursor:pointer;
  font-weight:bold;
 }
+
 button.secondary{background:#34415f}
 button.danger{background:#b8324b}
 button.success{background:#128a81}
-main{width:94%;max-width:1100px;margin:15px auto}
+
+main{
+ width:94%;
+ max-width:1100px;
+ margin:15px auto;
+}
+
 .panel{
  background:#151d33;
  border:1px solid #2b3858;
@@ -46,30 +59,37 @@ main{width:94%;max-width:1100px;margin:15px auto}
  padding:20px;
  margin-bottom:18px;
 }
+
 .grid{
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
  gap:15px;
 }
+
 .candidate{
  background:#1d2945;
  padding:14px;
  border-radius:13px;
  text-align:center;
 }
+
 .candidate img{
- width:100%;
- height:170px;
+ width:175px;
+ height:225px;
  object-fit:cover;
- border-radius:10px;
+ object-position:center;
+ border-radius:8px;
  background:#10182c;
 }
+
 .candidate h3{margin:10px 0 5px}
+
 label{
  display:block;
  margin:12px 0 6px;
  color:#aab6d3;
 }
+
 input,select{
  width:100%;
  padding:11px;
@@ -78,6 +98,7 @@ input,select{
  background:#0d1529;
  color:white;
 }
+
 .actions{
  display:flex;
  justify-content:center;
@@ -85,6 +106,7 @@ input,select{
  flex-wrap:wrap;
  margin-top:12px;
 }
+
 .tag{
  display:inline-block;
  background:#3a2e70;
@@ -92,8 +114,10 @@ input,select{
  border-radius:20px;
  font-size:12px;
 }
+
 .muted{color:#aab6d3}
 .hidden{display:none!important}
+
 .notice{
  background:#102e39;
  color:#a9fff5;
@@ -101,22 +125,26 @@ input,select{
  border-radius:9px;
  margin:12px 0;
 }
+
 .row{
  display:grid;
  grid-template-columns:1fr 1fr;
  gap:12px;
 }
+
 .result-row{
  display:flex;
  justify-content:space-between;
  padding:12px 0;
  border-bottom:1px solid #2b3858;
 }
+
 @media(max-width:600px){
  .row{grid-template-columns:1fr}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -152,19 +180,14 @@ No candidates have been added yet.
 <h2>Admin Login</h2>
 
 <label>Email</label>
-<input id="email" type="email" placeholder="Admin email">
+<input id="email" type="email" placeholder="Enter admin email">
 
 <label>Password</label>
-<input id="password" type="password" placeholder="Password">
+<input id="password" type="password" placeholder="Enter admin password">
 
 <div class="actions">
 <button onclick="login()">Login</button>
 </div>
-
-<p class="muted">
-Demo Email: admin@school.com<br>
-Demo Password: admin123
-</p>
 </div>
 
 <div id="adminPanel" class="hidden">
@@ -211,6 +234,10 @@ Deleting a candidate also deletes their voting history.
 </div>
 </div>
 
+<p class="muted">
+Uploaded photos are automatically cropped into passport-size portraits.
+</p>
+
 <div class="actions">
 <button type="submit">Save Candidate</button>
 <button type="button" class="secondary" onclick="resetForm()">Clear</button>
@@ -225,15 +252,18 @@ Deleting a candidate also deletes their voting history.
 
 </div>
 </section>
+
 </main>
 
 <script>
+
+// ADMIN LOGIN DETAILS
 const ADMIN_EMAIL="admin@school.com";
 const ADMIN_PASSWORD="admin123";
 
 const KEYS={
- candidates:"schoolvote_candidates_v2",
- votes:"schoolvote_votes_v2"
+ candidates:"schoolvote_candidates_v3",
+ votes:"schoolvote_votes_v3"
 };
 
 function load(key,fallback){
@@ -278,10 +308,12 @@ function escapeHtml(value){
 
 function imageFor(c){
  return c.photo || "data:image/svg+xml;charset=UTF-8,"+
- encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#263452"/><text x="50%" y="52%" fill="#dbe5ff" font-size="24" text-anchor="middle">No Photo</text></svg>');
+ encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="350" height="450"><rect width="100%" height="100%" fill="#263452"/><text x="50%" y="52%" fill="#dbe5ff" font-size="24" text-anchor="middle">No Photo</text></svg>');
 }
 
+// DISPLAY CANDIDATES
 function renderStudents(){
+
  const area=document.getElementById("studentCandidates");
 
  document.getElementById("noCandidates")
@@ -302,7 +334,9 @@ function renderStudents(){
  `).join("");
 }
 
+// VOTING
 function castVote(id){
+
  const candidate=candidates.find(c=>c.id===id);
  if(!candidate)return;
 
@@ -314,77 +348,157 @@ function castVote(id){
  renderResults();
 }
 
+// RESULTS
 function renderResults(){
+
  const area=document.getElementById("results");
  const positions=["Captain","Head Boy","Head Girl"];
 
  area.innerHTML=positions.map(position=>{
+
   const list=candidates
    .filter(c=>c.position===position)
    .sort((a,b)=>(votes[b.id]||0)-(votes[a.id]||0));
 
   return `
    <h3>${position}</h3>
+
    ${list.length?list.map(c=>`
     <div class="result-row">
      <span>${escapeHtml(c.name)}</span>
      <strong>${Number(votes[c.id])||0} votes</strong>
     </div>
    `).join(""):'<p class="muted">No candidates.</p>'}
+
    <hr>
   `;
+
  }).join("");
 }
 
+// ADMIN LOGIN
 function login(){
+
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
 
  if(email===ADMIN_EMAIL && password===ADMIN_PASSWORD){
+
   isAdmin=true;
+
   document.getElementById("loginBox").classList.add("hidden");
   document.getElementById("adminPanel").classList.remove("hidden");
+
   renderAdmin();
+
  }else{
   alert("Incorrect email or password.");
  }
 }
 
 function logout(){
+
  isAdmin=false;
+
  document.getElementById("loginBox").classList.remove("hidden");
  document.getElementById("adminPanel").classList.add("hidden");
+
  document.getElementById("password").value="";
 }
 
+// CLEAR FORM
 function resetForm(){
+
  document.getElementById("candidateForm").reset();
  document.getElementById("candidateId").value="";
 }
 
+// AUTOMATIC PASSPORT PHOTO CROPPING
 async function readPhoto(file){
+
  if(!file)return "";
 
  if(!file.type.startsWith("image/")){
-  throw new Error("Please choose an image file.");
+  throw new Error("Please select an image.");
  }
 
- if(file.size>2*1024*1024){
-  throw new Error("Photo must be smaller than 2 MB.");
+ if(file.size>10*1024*1024){
+  throw new Error("Image must be smaller than 10 MB.");
  }
 
  return new Promise((resolve,reject)=>{
+
   const reader=new FileReader();
-  reader.onload=()=>resolve(reader.result);
-  reader.onerror=reject;
+
+  reader.onload=function(event){
+
+   const img=new Image();
+
+   img.onload=function(){
+
+    const canvas=document.createElement("canvas");
+
+    // 35 x 45 passport photo ratio
+    const width=350;
+    const height=450;
+
+    canvas.width=width;
+    canvas.height=height;
+
+    const ctx=canvas.getContext("2d");
+
+    const targetRatio=width/height;
+    const imageRatio=img.width/img.height;
+
+    let sx=0;
+    let sy=0;
+    let sw=img.width;
+    let sh=img.height;
+
+    // Crop from the centre
+    if(imageRatio>targetRatio){
+
+     sw=img.height*targetRatio;
+     sx=(img.width-sw)/2;
+
+    }else{
+
+     sh=img.width/targetRatio;
+     sy=(img.height-sh)/2;
+
+    }
+
+    ctx.drawImage(
+     img,
+     sx,sy,sw,sh,
+     0,0,width,height
+    );
+
+    resolve(canvas.toDataURL("image/jpeg",0.90));
+   };
+
+   img.onerror=()=>reject(
+    new Error("Could not read this image.")
+   );
+
+   img.src=event.target.result;
+  };
+
+  reader.onerror=()=>reject(
+   new Error("Could not upload the image.")
+  );
+
   reader.readAsDataURL(file);
+
  });
 }
 
+// ADD OR EDIT CANDIDATE
 document.getElementById("candidateForm")
 .addEventListener("submit",async function(e){
 
  e.preventDefault();
+
  if(!isAdmin)return;
 
  const id=document.getElementById("candidateId").value;
@@ -402,19 +516,28 @@ document.getElementById("candidateForm")
  let photo=old?.photo||"";
 
  try{
+
   const file=document.getElementById("candidatePhoto").files[0];
-  if(file)photo=await readPhoto(file);
+
+  if(file){
+   photo=await readPhoto(file);
+  }
+
  }catch(err){
+
   alert(err.message);
   return;
+
  }
 
  const candidate={
+
   id:id||("cand_"+Date.now()+"_"+Math.random().toString(36).slice(2,8)),
   name,
   className,
   position,
   photo
+
  };
 
  const previous=candidates;
@@ -429,12 +552,16 @@ document.getElementById("candidateForm")
  }
 
  resetForm();
+
  renderAdmin();
  renderStudents();
  renderResults();
+
 });
 
+// EDIT CANDIDATE
 function editCandidate(id){
+
  if(!isAdmin)return;
 
  const c=candidates.find(x=>x.id===id);
@@ -449,7 +576,7 @@ function editCandidate(id){
  document.getElementById("candidateName").focus();
 }
 
-/* FIXED DELETE FUNCTION */
+// DELETE CANDIDATE - WORKS EVEN IF THEY HAVE VOTES
 function deleteCandidate(id){
 
  if(!isAdmin)return;
@@ -465,20 +592,18 @@ function deleteCandidate(id){
  const oldCandidates=candidates;
  const oldVotes={...votes};
 
- // Delete candidate, even if they have votes
  candidates=candidates.filter(c=>c.id!==id);
 
- // Delete their vote count
  delete votes[id];
 
- // Save changes
  if(!save()){
+
   candidates=oldCandidates;
   votes=oldVotes;
+
   return;
  }
 
- // Refresh all displays
  renderAdmin();
  renderStudents();
  renderResults();
@@ -486,20 +611,29 @@ function deleteCandidate(id){
  alert("Candidate deleted successfully!");
 }
 
+// ADMIN CANDIDATE DISPLAY
 function renderAdmin(){
+
  if(!isAdmin)return;
 
  const area=document.getElementById("adminCandidates");
 
  area.innerHTML=candidates.map(c=>`
+
   <article class="candidate">
+
    <img src="${imageFor(c)}" alt="Candidate photo">
+
    <h3>${escapeHtml(c.name)}</h3>
+
    <p class="muted">${escapeHtml(c.className||"")}</p>
+
    <span class="tag">${escapeHtml(c.position)}</span>
+
    <p>${Number(votes[c.id])||0} votes</p>
 
    <div class="actions">
+
     <button class="secondary" onclick="editCandidate('${c.id}')">
      Edit
     </button>
@@ -507,13 +641,19 @@ function renderAdmin(){
     <button class="danger" onclick="deleteCandidate('${c.id}')">
      Delete
     </button>
+
    </div>
+
   </article>
+
  `).join("")||'<p class="muted">No candidates added.</p>';
 }
 
+// INITIAL DISPLAY
 renderStudents();
 renderResults();
+
 </script>
+
 </body>
 </html>
