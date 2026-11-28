@@ -7,7 +7,7 @@
 <title>SchoolVote</title>
 <link id="siteFavicon" rel="icon" type="image/svg+xml">
 <style>
-:root{--bg:#0b1020;--panel:#151d33;--panel2:#1d2945;--text:#f4f7ff;--muted:#aab6d3;--accent:#7c5cff;--cyan:#28d7d0;--danger:#ff647c;--line:#2b3858}
+:root{--bg:#0b1020;--panel:#151d33;--panel2:#1d2945;--text:#f4f7ff;--muted:#aab6d3;--accent:#7c5cff;--danger:#ff647c;--line:#2b3858}
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(135deg,#0b1020,#171332);color:var(--text);font:16px Arial,sans-serif;min-height:100vh}
 header{padding:22px 18px;text-align:center;background:#111a30;border-bottom:1px solid var(--line)}
@@ -16,11 +16,10 @@ header{padding:22px 18px;text-align:center;background:#111a30;border-bottom:1px 
 .brand h1{margin:0 0 7px;font-size:30px}
 header p{margin:0;color:var(--muted)}
 nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:16px}
-button,.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--accent);color:white}
+button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--accent);color:white}
 button.secondary{background:#34415f}
 button.danger{background:#b8324b}
 button.success{background:#128a81}
-button:disabled{opacity:.5;cursor:not-allowed}
 main{width:min(1100px,94%);margin:12px auto 50px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 12px 30px #0003}
 h2{margin-top:0}
@@ -28,22 +27,18 @@ label{display:block;color:var(--muted);font-size:14px;margin:12px 0 6px}
 input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#0d1529;color:white}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
 .candidate{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
-.candidate img{width:100%;height:170px;object-fit:cover;border-radius:10px;background:#10182c}
+.candidate img{width:140px;height:180px;object-fit:cover;border-radius:9px;background:#10182c;border:2px solid #d9b45c}
 .candidate h3{margin:10px 0 5px}
 .muted{color:var(--muted)}
 .tag{display:inline-block;background:#3a2e70;color:#d9d0ff;padding:5px 9px;border-radius:20px;font-size:12px}
 .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .hidden{display:none!important}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:600px){
- .row{grid-template-columns:1fr}
- .brand img{width:75px;height:75px}
- .brand h1{font-size:25px}
-}
 .notice{padding:12px;border-radius:10px;background:#102e39;color:#a9fff5;margin:12px 0}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .result-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .small{font-size:13px;color:var(--muted)}
+@media(max-width:600px){.row{grid-template-columns:1fr}.brand img{width:75px;height:75px}.brand h1{font-size:25px}}
 </style>
 </head>
 <body>
@@ -65,10 +60,9 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </nav>
 
 <main>
-
 <section id="voteSection" class="panel">
  <h2>Cast your vote</h2>
- <p class="muted">Choose a candidate and press Vote. This demo allows unlimited votes.</p>
+ <p class="muted">Choose a candidate and press Vote.</p>
  <div id="studentCandidates" class="grid"></div>
  <div id="noCandidates" class="notice hidden">No candidates have been added yet.</div>
 </section>
@@ -79,18 +73,13 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </section>
 
 <section id="adminSection" class="panel hidden">
-
  <div id="loginBox">
   <h2>Admin login</h2>
   <label for="email">Email</label>
   <input id="email" type="email" autocomplete="username" placeholder="Admin email">
-
   <label for="password">Password</label>
   <input id="password" type="password" autocomplete="current-password" placeholder="Password">
-
-  <div class="actions">
-   <button onclick="login()">Login</button>
-  </div>
+  <div class="actions"><button onclick="login()">Login</button></div>
  </div>
 
  <div id="adminPanel" class="hidden">
@@ -100,12 +89,11 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   </div>
 
   <div class="notice">
-   You can add up to 20 candidates. Deleting a candidate also permanently deletes their vote count.
+   Add up to 20 candidates. Photos are automatically cropped to passport-photo proportions.
   </div>
 
   <form id="candidateForm">
    <input type="hidden" id="candidateId">
-
    <div class="row">
     <div>
      <label for="candidateName">Candidate name</label>
@@ -121,7 +109,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
     <div>
      <label for="candidatePosition">Stand for</label>
      <select id="candidatePosition">
-      <option>Captain</option>
       <option>Red House Captain</option>
       <option>Blue House Captain</option>
       <option>Green House Captain</option>
@@ -133,6 +120,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
     <div>
      <label for="candidatePhoto">Candidate photo</label>
      <input id="candidatePhoto" type="file" accept="image/*">
+     <p class="small">Automatically cropped to 350 × 450 pixels.</p>
     </div>
    </div>
 
@@ -150,11 +138,8 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </main>
 
 <script>
-// SchoolVote logo: used on the page and in the browser tab.
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="gold" x2="0" y2="1">
-<stop stop-color="#ffe9a6"/><stop offset="1" stop-color="#c18a28"/>
-</linearGradient></defs>
+<defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe9a6"/><stop offset="1" stop-color="#c18a28"/></linearGradient></defs>
 <circle cx="256" cy="256" r="246" fill="#101a32" stroke="url(#gold)" stroke-width="13"/>
 <circle cx="256" cy="256" r="222" fill="none" stroke="#d9b45c" stroke-width="3"/>
 <g fill="none" stroke="#d9b45c" stroke-width="10" stroke-linecap="round">
@@ -175,13 +160,11 @@ const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <text x="256" y="438" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" letter-spacing="2" fill="#dbe3f2">CHOOSE YOUR SCHOOL LEADERS</text>
 </svg>`;
 
-const logoData = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(LOGO_SVG);
-document.getElementById('siteLogo').src = logoData;
-document.getElementById('siteFavicon').href = logoData;
+const logoData='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(LOGO_SVG);
+document.getElementById('siteLogo').src=logoData;
+document.getElementById('siteFavicon').href=logoData;
 
-// Positions available for candidates and results.
-const POSITIONS = [
- 'Captain',
+const POSITIONS=[
  'Red House Captain',
  'Blue House Captain',
  'Green House Captain',
@@ -206,9 +189,7 @@ function load(key,fallback){
  try{
   const value=localStorage.getItem(key);
   return value?JSON.parse(value):fallback;
- }catch(e){
-  return fallback;
- }
+ }catch(e){return fallback}
 }
 
 function save(){
@@ -226,22 +207,63 @@ function showSection(id){
  ['voteSection','resultsSection','adminSection'].forEach(x=>{
   document.getElementById(x).classList.toggle('hidden',x!==id);
  });
- if(id==='adminSection' && isAdmin)renderAdmin();
+ if(id==='adminSection'&&isAdmin)renderAdmin();
 }
 
 function escapeHtml(value){
  return String(value??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
  }[c]));
 }
 
 function imageFor(c){
  return c.photo||'data:image/svg+xml;charset=UTF-8,'+
- encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#263452"/><text x="50%" y="52%" fill="#dbe5ff" font-size="24" text-anchor="middle">No Photo</text></svg>');
+ encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="350" height="450"><rect width="100%" height="100%" fill="#263452"/><text x="50%" y="52%" fill="#dbe5ff" font-size="24" text-anchor="middle">No Photo</text></svg>');
+}
+
+/* Automatically center-crop the uploaded photo to 350 x 450. */
+async function readPhoto(file){
+ if(!file)return '';
+ if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');
+ if(file.size>10*1024*1024)throw new Error('Please choose a photo smaller than 10 MB.');
+
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+
+  reader.onerror=()=>reject(new Error('Could not read the photo.'));
+  reader.onload=()=>{
+   const img=new Image();
+
+   img.onerror=()=>reject(new Error('This photo could not be opened.'));
+   img.onload=()=>{
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d');
+
+    canvas.width=350;
+    canvas.height=450;
+
+    const targetRatio=350/450;
+    const sourceRatio=img.width/img.height;
+
+    let sx=0,sy=0,sw=img.width,sh=img.height;
+
+    if(sourceRatio>targetRatio){
+     sw=img.height*targetRatio;
+     sx=(img.width-sw)/2;
+    }else{
+     sh=img.width/targetRatio;
+     sy=(img.height-sh)/2;
+    }
+
+    ctx.drawImage(img,sx,sy,sw,sh,0,0,350,450);
+    resolve(canvas.toDataURL('image/jpeg',0.88));
+   };
+
+   img.src=reader.result;
+  };
+
+  reader.readAsDataURL(file);
+ });
 }
 
 function renderStudents(){
@@ -257,8 +279,7 @@ function renderStudents(){
   <div class="actions">
    <button class="success" onclick="castVote('${c.id}')">Vote for ${escapeHtml(c.name)}</button>
   </div>
- </article>
- `).join('');
+ </article>`).join('');
 }
 
 function castVote(id){
@@ -266,11 +287,7 @@ function castVote(id){
  if(!c)return;
 
  votes[id]=(Number(votes[id])||0)+1;
-
- if(!save()){
-  votes[id]-=1;
-  return;
- }
+ if(!save()){votes[id]-=1;return}
 
  alert('Your vote for '+c.name+' has been counted.');
  renderResults();
@@ -280,31 +297,22 @@ function renderResults(){
  const area=document.getElementById('results');
 
  area.innerHTML=POSITIONS.map(position=>{
-  const list=candidates
-   .filter(c=>c.position===position)
+  const list=candidates.filter(c=>c.position===position)
    .sort((a,b)=>(votes[b.id]||0)-(votes[a.id]||0));
 
-  return `
-   <h3>${escapeHtml(position)}</h3>
-   ${list.length
-    ?list.map(c=>`
-     <div class="result-row">
-      <span>${escapeHtml(c.name)}</span>
-      <strong>${Number(votes[c.id])||0} votes</strong>
-     </div>
-    `).join('')
-    :'<p class="muted">No candidates.</p>'
-   }
-   <hr>
-  `;
+  return `<h3>${escapeHtml(position)}</h3>
+  ${list.length?list.map(c=>`
+   <div class="result-row">
+    <span>${escapeHtml(c.name)}</span>
+    <strong>${Number(votes[c.id])||0} votes</strong>
+   </div>`).join(''):'<p class="muted">No candidates.</p>'}
+  <hr>`;
  }).join('');
 }
 
 function login(){
- if(
-  document.getElementById('email').value.trim()===ADMIN_EMAIL &&
-  document.getElementById('password').value===ADMIN_PASSWORD
- ){
+ if(document.getElementById('email').value.trim()===ADMIN_EMAIL&&
+ document.getElementById('password').value===ADMIN_PASSWORD){
   isAdmin=true;
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('adminPanel').classList.remove('hidden');
@@ -327,19 +335,6 @@ function resetForm(){
  document.getElementById('candidateId').value='';
 }
 
-async function readPhoto(file){
- if(!file)return '';
- if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');
- if(file.size>2*1024*1024)throw new Error('Please choose a photo smaller than 2 MB.');
-
- return await new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>resolve(reader.result);
-  reader.onerror=reject;
-  reader.readAsDataURL(file);
- });
-}
-
 document.getElementById('candidateForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!isAdmin)return;
@@ -349,6 +344,11 @@ document.getElementById('candidateForm').addEventListener('submit',async e=>{
  const className=document.getElementById('candidateClass').value.trim();
  const position=document.getElementById('candidatePosition').value;
  const old=candidates.find(c=>c.id===id);
+
+ if(!POSITIONS.includes(position)){
+  alert('Please choose a valid position.');
+  return;
+ }
 
  if(!old&&candidates.length>=20){
   alert('Maximum 20 candidates allowed.');
@@ -367,10 +367,7 @@ document.getElementById('candidateForm').addEventListener('submit',async e=>{
 
  const candidate={
   id:id||('cand_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)),
-  name,
-  className,
-  position,
-  photo
+  name,className,position,photo
  };
 
  const previous=candidates;
@@ -391,21 +388,19 @@ document.getElementById('candidateForm').addEventListener('submit',async e=>{
 
 function editCandidate(id){
  if(!isAdmin)return;
-
  const c=candidates.find(x=>x.id===id);
  if(!c)return;
 
  document.getElementById('candidateId').value=c.id;
  document.getElementById('candidateName').value=c.name;
  document.getElementById('candidateClass').value=c.className||'';
- document.getElementById('candidatePosition').value=c.position;
+ document.getElementById('candidatePosition').value=POSITIONS.includes(c.position)?c.position:POSITIONS[0];
  document.getElementById('candidatePhoto').value='';
  document.getElementById('candidateName').focus();
 }
 
 function deleteCandidate(id){
  if(!isAdmin)return;
-
  const candidate=candidates.find(c=>c.id===id);
  if(!candidate)return;
 
@@ -433,18 +428,17 @@ function renderAdmin(){
  if(!isAdmin)return;
 
  document.getElementById('adminCandidates').innerHTML=candidates.map(c=>`
-  <article class="candidate">
-   <img src="${imageFor(c)}" alt="">
-   <h3>${escapeHtml(c.name)}</h3>
-   <p class="muted">${escapeHtml(c.className||'')}</p>
-   <span class="tag">${escapeHtml(c.position)}</span>
-   <p>${Number(votes[c.id])||0} votes</p>
-   <div class="actions">
-    <button class="secondary" onclick="editCandidate('${c.id}')">Edit</button>
-    <button class="danger" onclick="deleteCandidate('${c.id}')">Delete</button>
-   </div>
-  </article>
- `).join('')||'<p class="muted">No candidates added.</p>';
+ <article class="candidate">
+  <img src="${imageFor(c)}" alt="">
+  <h3>${escapeHtml(c.name)}</h3>
+  <p class="muted">${escapeHtml(c.className||'')}</p>
+  <span class="tag">${escapeHtml(c.position)}</span>
+  <p>${Number(votes[c.id])||0} votes</p>
+  <div class="actions">
+   <button class="secondary" onclick="editCandidate('${c.id}')">Edit</button>
+   <button class="danger" onclick="deleteCandidate('${c.id}')">Delete</button>
+  </div>
+ </article>`).join('')||'<p class="muted">No candidates added.</p>';
 }
 
 renderStudents();
