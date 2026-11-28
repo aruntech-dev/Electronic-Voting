@@ -26,14 +26,14 @@ button{
  color:white;font-weight:bold;cursor:pointer
 }
 button:disabled{opacity:.5;cursor:not-allowed}
-input,textarea{
+input,select{
  width:100%;padding:13px;margin:7px 0 13px;
  border-radius:10px;border:1px solid var(--line);
  background:#080e25;color:white;font-size:15px
 }
 label{font-size:13px;color:var(--muted)}
 .panel{
- background:#111a36eF;border:1px solid var(--line);
+ background:#111a36ee;border:1px solid var(--line);
  padding:22px;border-radius:20px;margin-top:18px
 }
 .hero{text-align:center;padding:35px 15px}
@@ -46,6 +46,11 @@ label{font-size:13px;color:var(--muted)}
 }
 .photo{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#202a48}
 .name{font-size:19px;font-weight:bold;margin:12px 0 5px}
+.position{
+ display:inline-block;background:#25204d;color:#b8d8ff;
+ border:1px solid #7564ff66;padding:7px 12px;
+ border-radius:20px;font-size:12px;font-weight:bold;margin:7px 0
+}
 .vote{width:100%;margin-top:10px}
 .notice{padding:13px;background:#ffffff10;border-radius:10px;margin:12px 0}
 .hidden{display:none!important}
@@ -62,6 +67,7 @@ label{font-size:13px;color:var(--muted)}
  display:grid;place-items:center;padding:20px
 }
 .modal{width:min(420px,100%);text-align:center}
+.small{font-size:12px}
 @media(max-width:550px){
  .wrap{padding-top:12px}
  .panel{padding:15px}
@@ -71,6 +77,7 @@ label{font-size:13px;color:var(--muted)}
 }
 </style>
 </head>
+
 <body>
 <div class="wrap">
 
@@ -82,29 +89,24 @@ label{font-size:13px;color:var(--muted)}
 <section class="panel hero">
  <div style="font-size:48px">🗳️</div>
  <h1>School Election</h1>
- <p class="muted">Choose your favorite candidate and cast your vote!</p>
+ <p class="muted">Vote for your favorite school leaders!</p>
 </section>
 
-<!-- STUDENT VOTING AREA -->
 <section class="panel">
  <h2>Meet Our Candidates</h2>
- <p class="muted">Select one candidate to vote.</p>
+ <p class="muted">Choose a candidate and cast your vote.</p>
  <div id="studentGrid" class="grid"></div>
  <div id="studentMessage" class="notice hidden"></div>
 </section>
 
-<!-- ADMIN AREA -->
 <section id="adminPanel" class="panel hidden">
+
  <div id="loginArea">
   <h2>🔐 Admin Login</h2>
-  <p class="muted">Login to manage your school election.</p>
-
   <label>Admin Email</label>
   <input id="adminEmail" type="email" placeholder="Enter admin email">
-
   <label>Password</label>
   <input id="adminPassword" type="password" placeholder="Enter password">
-
   <button onclick="login()">Login</button>
   <p id="loginMessage" class="muted"></p>
  </div>
@@ -118,32 +120,34 @@ label{font-size:13px;color:var(--muted)}
    <button class="secondary" onclick="logout()">Logout</button>
   </div>
 
-  <!-- CANDIDATE MANAGEMENT -->
   <div id="manageTab">
    <h3>➕ Add / Edit Candidate</h3>
-   <p class="muted">You can add a maximum of 20 candidates.</p>
+   <p class="muted">Maximum 20 candidates.</p>
 
    <form id="candidateForm">
     <input type="hidden" id="editId">
 
     <label>Candidate Name</label>
-    <input id="candidateName" type="text"
-     placeholder="Enter candidate full name" required maxlength="60">
+    <input id="candidateName" required maxlength="60"
+     placeholder="Enter full name">
 
     <label>Candidate Class</label>
-    <input id="candidateClass" type="text"
-     placeholder="Example: Class 10">
+    <input id="candidateClass" placeholder="Example: Class 10">
+
+    <label>Standing For</label>
+    <select id="candidatePosition" required>
+     <option value="">Select position</option>
+     <option value="Captain">🏆 Captain</option>
+     <option value="Head Boy">👦 Head Boy</option>
+     <option value="Head Girl">👧 Head Girl</option>
+    </select>
 
     <label>Candidate Photo</label>
-    <input id="candidatePhoto" type="file"
-     accept="image/*">
+    <input id="candidatePhoto" type="file" accept="image/*">
 
-    <img id="preview" class="preview hidden" alt="Photo preview">
+    <img id="preview" class="preview hidden" alt="Preview">
 
-    <p class="muted small">
-     Upload JPG, PNG or another supported image. Maximum size: 2 MB.
-     When editing, leave the photo empty to keep the current photo.
-    </p>
+    <p class="muted small">Maximum image size: 2 MB.</p>
 
     <button type="submit" id="saveButton">Add Candidate</button>
     <button type="button" class="secondary" onclick="resetForm()">Clear</button>
@@ -155,7 +159,6 @@ label{font-size:13px;color:var(--muted)}
    <div id="adminCandidates"></div>
   </div>
 
-  <!-- RESULTS -->
   <div id="resultsTab" class="hidden">
    <h3>📊 Election Results</h3>
    <div class="notice">Total votes: <strong id="totalVotes">0</strong></div>
@@ -163,13 +166,11 @@ label{font-size:13px;color:var(--muted)}
   </div>
  </div>
 </section>
-
 </div>
 
-<!-- CONFIRM VOTE -->
 <div id="voteModal" class="modalbg hidden">
  <div class="panel modal">
-  <h2>Confirm Your Vote</h2>
+  <h2>🗳️ Confirm Your Vote</h2>
   <p id="voteText"></p>
   <p class="muted">Are you sure you want to vote for this candidate?</p>
   <button onclick="confirmVote()">Confirm Vote</button>
@@ -178,402 +179,345 @@ label{font-size:13px;color:var(--muted)}
 </div>
 
 <script>
-// =====================================
-// DEMO ADMIN CREDENTIALS
-// Change these before testing.
-// Client-side credentials are NOT secure.
-// =====================================
 
-const ADMIN_EMAIL = "admin@school.com";
-const ADMIN_PASSWORD = "admin123";
+// ADMIN LOGIN
+const ADMIN_EMAIL="admin@school.com";
+const ADMIN_PASSWORD="admin123";
 
-// =====================================
-// DATA STORAGE
-// =====================================
+// STORAGE
+const CANDIDATE_KEY="schoolvote_candidates_v2";
+const VOTE_KEY="schoolvote_votes_v2";
 
-const CANDIDATE_KEY = "schoolvote_candidates_v1";
-const VOTE_KEY = "schoolvote_votes_v1";
-const VOTED_KEY = "schoolvote_voted_v1";
-
-function readData(key, fallback) {
- try {
-  const value = localStorage.getItem(key);
-  return value ? JSON.parse(value) : fallback;
- } catch {
+function readData(key,fallback){
+ try{
+  return JSON.parse(localStorage.getItem(key)) || fallback;
+ }catch{
   return fallback;
  }
 }
 
-let candidates = readData(CANDIDATE_KEY, []);
-let votes = readData(VOTE_KEY, {});
-let selectedCandidate = null;
-let isAdmin = false;
+let candidates=readData(CANDIDATE_KEY,[]);
+let votes=readData(VOTE_KEY,{});
+let selectedCandidate=null;
+let isAdmin=false;
 
-function saveCandidates() {
- localStorage.setItem(CANDIDATE_KEY, JSON.stringify(candidates));
+function saveCandidates(){
+ localStorage.setItem(CANDIDATE_KEY,JSON.stringify(candidates));
 }
 
-function saveVotes() {
- localStorage.setItem(VOTE_KEY, JSON.stringify(votes));
+function saveVotes(){
+ localStorage.setItem(VOTE_KEY,JSON.stringify(votes));
 }
 
-function escapeHTML(value) {
- return String(value || "").replace(/[&<>"']/g, char => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#039;"
+function escapeHTML(value){
+ return String(value||"").replace(/[&<>"']/g,char=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#039;"
  })[char]);
 }
 
-function hasVoted() {
- return localStorage.getItem(VOTED_KEY) === "true";
-}
-
-// =====================================
 // STUDENT PAGE
-// =====================================
+function renderStudents(){
+ const grid=document.getElementById("studentGrid");
 
-function renderStudents() {
- const grid = document.getElementById("studentGrid");
-
- if (!candidates.length) {
-  grid.innerHTML =
-   '<div class="notice">No candidates have been added yet. Please wait for the administrator.</div>';
+ if(!candidates.length){
+  grid.innerHTML='<div class="notice">No candidates added yet.</div>';
   return;
  }
 
- grid.innerHTML = candidates.map(c => `
+ grid.innerHTML=candidates.map(c=>`
   <article class="candidate">
-   <img class="photo"
-    src="${c.photo || ""}" alt="${escapeHTML(c.name)}">
+   <img class="photo" src="${c.photo}" alt="${escapeHTML(c.name)}">
    <div class="name">${escapeHTML(c.name)}</div>
-   <div class="muted">${escapeHTML(c.className || "")}</div>
-   <button class="vote"
-    onclick="selectCandidate('${c.id}')"
-    ${hasVoted() ? "disabled" : ""}>
-    ${hasVoted() ? "Voting completed" : "Vote for "+escapeHTML(c.name)}
+   <div class="muted">${escapeHTML(c.className)}</div>
+   <div class="position">Standing for: ${escapeHTML(c.position)}</div>
+   <button class="vote" onclick="selectCandidate('${c.id}')">
+    Vote for ${escapeHTML(c.name)}
    </button>
   </article>
  `).join("");
 }
 
-// =====================================
-// VOTING
-// =====================================
+// UNLIMITED VOTING
+function selectCandidate(id){
+ selectedCandidate=id;
+ const c=candidates.find(x=>x.id===id);
+ if(!c)return;
 
-function selectCandidate(id) {
- if (hasVoted()) {
-  showMessage("You have already voted on this browser.");
-  return;
- }
-
- selectedCandidate = id;
- const candidate = candidates.find(c => c.id === id);
-
- if (!candidate) return;
-
- document.getElementById("voteText").textContent =
-  "You selected " + candidate.name + ". Confirm your choice?";
+ document.getElementById("voteText").textContent=
+ "You selected "+c.name+" for "+c.position+". Confirm your vote?";
 
  document.getElementById("voteModal").classList.remove("hidden");
 }
 
-function closeVote() {
+function closeVote(){
  document.getElementById("voteModal").classList.add("hidden");
- selectedCandidate = null;
+ selectedCandidate=null;
 }
 
-function confirmVote() {
- if (!selectedCandidate || hasVoted()) return;
+function confirmVote(){
+ if(!selectedCandidate)return;
 
- if (!candidates.some(c => c.id === selectedCandidate)) {
+ const candidate=candidates.find(c=>c.id===selectedCandidate);
+ if(!candidate){
   closeVote();
   return;
  }
 
- votes[selectedCandidate] = (Number(votes[selectedCandidate]) || 0) + 1;
+ votes[selectedCandidate]=(Number(votes[selectedCandidate])||0)+1;
 
- saveVotes();
- localStorage.setItem(VOTED_KEY, "true");
+ try{
+  saveVotes();
+ }catch(e){
+  alert("Unable to save vote. Browser storage may be full.");
+  return;
+ }
 
  closeVote();
- renderStudents();
 
- showMessage("✓ Your vote has been recorded successfully!");
+ showMessage("✓ Vote successfully recorded for "+candidate.name+
+ "! You can vote again.");
+
+ renderStudents();
 }
 
-function showMessage(message) {
- const box = document.getElementById("studentMessage");
- box.textContent = message;
+function showMessage(message){
+ const box=document.getElementById("studentMessage");
+ box.textContent=message;
  box.classList.remove("hidden");
 }
 
-// =====================================
-// ADMIN LOGIN
-// =====================================
-
-function toggleAdmin() {
+// ADMIN
+function toggleAdmin(){
  document.getElementById("adminPanel").classList.toggle("hidden");
 }
 
-function login() {
- const email = document.getElementById("adminEmail").value.trim();
- const password = document.getElementById("adminPassword").value;
+function login(){
+ const email=document.getElementById("adminEmail").value.trim();
+ const password=document.getElementById("adminPassword").value;
 
- if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-  isAdmin = true;
-
+ if(email===ADMIN_EMAIL&&password===ADMIN_PASSWORD){
+  isAdmin=true;
   document.getElementById("loginArea").classList.add("hidden");
   document.getElementById("adminDashboard").classList.remove("hidden");
-
   renderAdmin();
- } else {
-  document.getElementById("loginMessage").textContent =
-   "Incorrect email or password!";
+ }else{
+  document.getElementById("loginMessage").textContent="Incorrect email or password!";
  }
 }
 
-function logout() {
- isAdmin = false;
-
+function logout(){
+ isAdmin=false;
  document.getElementById("adminDashboard").classList.add("hidden");
  document.getElementById("loginArea").classList.remove("hidden");
-
- document.getElementById("adminPassword").value = "";
+ document.getElementById("adminPassword").value="";
 }
 
-// =====================================
-// ADMIN TABS
-// =====================================
-
-function showTab(tab) {
- document.getElementById("manageTab").classList.toggle("hidden", tab !== "manage");
- document.getElementById("resultsTab").classList.toggle("hidden", tab !== "results");
-
- if (tab === "results") renderResults();
+function showTab(tab){
+ document.getElementById("manageTab").classList.toggle("hidden",tab!=="manage");
+ document.getElementById("resultsTab").classList.toggle("hidden",tab!=="results");
+ if(tab==="results")renderResults();
 }
 
-// =====================================
 // PHOTO UPLOAD
-// =====================================
+let uploadedPhoto="";
 
-let uploadedPhoto = "";
+document.getElementById("candidatePhoto").addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
 
-document.getElementById("candidatePhoto").addEventListener("change", function() {
- const file = this.files[0];
-
- if (!file) {
-  uploadedPhoto = "";
+ if(!file.type.startsWith("image/")){
+  alert("Select an image file.");
+  this.value="";
   return;
  }
 
- if (!file.type.startsWith("image/")) {
-  alert("Please select an image file.");
-  this.value = "";
-  return;
- }
-
- if (file.size > 2 * 1024 * 1024) {
+ if(file.size>2*1024*1024){
   alert("Image must be smaller than 2 MB.");
-  this.value = "";
+  this.value="";
   return;
  }
 
- const reader = new FileReader();
-
- reader.onload = function(e) {
-  uploadedPhoto = e.target.result;
-  const preview = document.getElementById("preview");
-  preview.src = uploadedPhoto;
+ const reader=new FileReader();
+ reader.onload=e=>{
+  uploadedPhoto=e.target.result;
+  const preview=document.getElementById("preview");
+  preview.src=uploadedPhoto;
   preview.classList.remove("hidden");
  };
-
  reader.readAsDataURL(file);
 });
 
-// =====================================
 // ADD / EDIT CANDIDATE
-// =====================================
-
-document.getElementById("candidateForm").addEventListener("submit", function(e) {
+document.getElementById("candidateForm").addEventListener("submit",function(e){
  e.preventDefault();
+ if(!isAdmin)return;
 
- if (!isAdmin) return;
+ const id=document.getElementById("editId").value;
+ const name=document.getElementById("candidateName").value.trim();
+ const className=document.getElementById("candidateClass").value.trim();
+ const position=document.getElementById("candidatePosition").value;
 
- const id = document.getElementById("editId").value;
- const name = document.getElementById("candidateName").value.trim();
- const className = document.getElementById("candidateClass").value.trim();
-
- if (!name) {
-  alert("Please enter candidate name.");
+ if(!name||!position){
+  alert("Enter candidate name and select a position.");
   return;
  }
 
- if (id) {
-  const candidate = candidates.find(c => c.id === id);
+ if(id){
+  const c=candidates.find(x=>x.id===id);
+  if(!c)return;
 
-  if (!candidate) return;
+  c.name=name;
+  c.className=className;
+  c.position=position;
+  if(uploadedPhoto)c.photo=uploadedPhoto;
 
-  candidate.name = name;
-  candidate.className = className;
-
-  if (uploadedPhoto) candidate.photo = uploadedPhoto;
-
- } else {
-  if (candidates.length >= 20) {
-   alert("Maximum 20 candidates allowed!");
+ }else{
+  if(candidates.length>=20){
+   alert("Maximum 20 candidates allowed.");
    return;
   }
 
-  if (!uploadedPhoto) {
-   alert("Please upload a candidate photo.");
+  if(!uploadedPhoto){
+   alert("Please upload candidate photo.");
    return;
   }
 
   candidates.push({
-   id: "candidate_" + Date.now() + "_" + Math.random().toString(36).slice(2,7),
+   id:"candidate_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),
    name,
    className,
-   photo: uploadedPhoto
+   position,
+   photo:uploadedPhoto
   });
  }
 
- try {
+ try{
   saveCandidates();
- } catch(error) {
-  alert("Could not save candidate. Browser storage may be full. Try a smaller photo.");
+ }catch(error){
+  alert("Could not save candidate. Browser storage may be full.");
   return;
  }
 
  resetForm();
  renderAdmin();
  renderStudents();
-
- alert(id ? "Candidate updated!" : "Candidate added successfully!");
+ alert(id?"Candidate updated!":"Candidate added successfully!");
 });
 
-function resetForm() {
+function resetForm(){
  document.getElementById("candidateForm").reset();
- document.getElementById("editId").value = "";
+ document.getElementById("editId").value="";
  document.getElementById("preview").classList.add("hidden");
- document.getElementById("saveButton").textContent = "Add Candidate";
- uploadedPhoto = "";
+ document.getElementById("saveButton").textContent="Add Candidate";
+ uploadedPhoto="";
 }
 
-// =====================================
-// EDIT CANDIDATE
-// =====================================
+// EDIT
+function editCandidate(id){
+ if(!isAdmin)return;
 
-function editCandidate(id) {
- if (!isAdmin) return;
+ const c=candidates.find(x=>x.id===id);
+ if(!c)return;
 
- const c = candidates.find(x => x.id === id);
- if (!c) return;
+ document.getElementById("editId").value=c.id;
+ document.getElementById("candidateName").value=c.name;
+ document.getElementById("candidateClass").value=c.className||"";
+ document.getElementById("candidatePosition").value=c.position||"";
 
- document.getElementById("editId").value = c.id;
- document.getElementById("candidateName").value = c.name;
- document.getElementById("candidateClass").value = c.className || "";
+ uploadedPhoto="";
+ document.getElementById("candidatePhoto").value="";
 
- uploadedPhoto = "";
-
- const preview = document.getElementById("preview");
- preview.src = c.photo;
+ const preview=document.getElementById("preview");
+ preview.src=c.photo;
  preview.classList.remove("hidden");
 
- document.getElementById("saveButton").textContent = "Update Candidate";
-
+ document.getElementById("saveButton").textContent="Update Candidate";
  document.getElementById("manageTab").scrollIntoView({behavior:"smooth"});
 }
 
-// =====================================
-// DELETE CANDIDATE
-// =====================================
+// DELETE
+function deleteCandidate(id){
+ if(!isAdmin)return;
 
-function deleteCandidate(id) {
- if (!isAdmin) return;
-
- if ((Number(votes[id]) || 0) > 0) {
-  alert("This candidate already has votes. Keep the candidate to preserve election results.");
+ if((Number(votes[id])||0)>0){
+  alert("This candidate has votes. Keep them to preserve the election results.");
   return;
  }
 
- if (!confirm("Are you sure you want to delete this candidate?")) return;
+ if(!confirm("Delete this candidate?"))return;
 
- candidates = candidates.filter(c => c.id !== id);
-
+ candidates=candidates.filter(c=>c.id!==id);
  saveCandidates();
  renderAdmin();
  renderStudents();
 }
 
-// =====================================
-// ADMIN CANDIDATE LIST
-// =====================================
+// ADMIN CANDIDATES
+function renderAdmin(){
+ if(!isAdmin)return;
 
-function renderAdmin() {
- if (!isAdmin) return;
+ document.getElementById("candidateCount").textContent=candidates.length;
 
- document.getElementById("candidateCount").textContent = candidates.length;
-
- const box = document.getElementById("adminCandidates");
-
- if (!candidates.length) {
-  box.innerHTML = '<div class="notice">No candidates added. Add your first candidate above.</div>';
-  return;
- }
-
- box.innerHTML = candidates.map(c => `
+ document.getElementById("adminCandidates").innerHTML=
+ candidates.map(c=>`
   <div class="notice candidate-admin">
    <img src="${c.photo}" alt="">
    <div style="flex:1;min-width:0">
     <strong>${escapeHTML(c.name)}</strong>
-    <div class="muted">${escapeHTML(c.className || "")}</div>
+    <div class="muted">${escapeHTML(c.position)}</div>
+    <div class="muted">${escapeHTML(c.className)}</div>
    </div>
    <div class="admin-buttons">
     <button class="smallbtn" onclick="editCandidate('${c.id}')">Edit</button>
     <button class="smallbtn danger" onclick="deleteCandidate('${c.id}')">Delete</button>
    </div>
   </div>
- `).join("");
+ `).join("") || '<div class="notice">No candidates added yet.</div>';
 }
 
-// =====================================
-// VOTING RESULTS
-// =====================================
+// RESULTS
+function renderResults(){
+ if(!isAdmin)return;
 
-function renderResults() {
- if (!isAdmin) return;
+ let total=0;
+ candidates.forEach(c=>total+=Number(votes[c.id])||0);
 
- let total = 0;
+ document.getElementById("totalVotes").textContent=total;
 
- candidates.forEach(c => {
-  total += Number(votes[c.id]) || 0;
- });
+ const positions=["Captain","Head Boy","Head Girl"];
+ const results=document.getElementById("resultsList");
 
- document.getElementById("totalVotes").textContent = total;
+ results.innerHTML=positions.map(position=>{
+  const group=candidates.filter(c=>c.position===position);
 
- const box = document.getElementById("resultsList");
-
- box.innerHTML = candidates.map(c => {
-  const count = Number(votes[c.id]) || 0;
-  const percent = total ? (count / total * 100).toFixed(1) : 0;
+  const groupTotal=group.reduce((sum,c)=>
+   sum+(Number(votes[c.id])||0),0);
 
   return `
-   <div class="notice">
-    <strong>${escapeHTML(c.name)}</strong>
-    <span style="float:right">${count} votes (${percent}%)</span>
-    <div style="height:9px;background:#ffffff18;border-radius:10px;margin-top:12px;overflow:hidden">
-     <div style="height:100%;width:${percent}%;background:linear-gradient(90deg,#795cff,#20d3ee)"></div>
-    </div>
-   </div>
+   <h3>🏆 ${position}</h3>
+   <div class="notice">Total votes for ${position}: ${groupTotal}</div>
+   ${group.map(c=>{
+    const count=Number(votes[c.id])||0;
+    const percent=groupTotal?(count/groupTotal*100).toFixed(1):0;
+
+    return `
+     <div class="notice">
+      <strong>${escapeHTML(c.name)}</strong>
+      <span style="float:right">${count} votes</span>
+      <div style="height:9px;background:#ffffff18;border-radius:10px;margin-top:12px;overflow:hidden">
+       <div style="height:100%;width:${percent}%;background:linear-gradient(90deg,#795cff,#20d3ee)"></div>
+      </div>
+     </div>
+    `;
+   }).join("") || '<p class="muted">No candidates for this position.</p>'}
   `;
  }).join("");
 }
 
-// =====================================
 // INITIAL LOAD
-// =====================================
-
 renderStudents();
+
 </script>
 </body>
 </html>
