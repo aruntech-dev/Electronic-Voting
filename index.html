@@ -6,41 +6,122 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SchoolVote</title>
 <link id="siteFavicon" rel="icon" type="image/svg+xml">
+
 <style>
-:root{--bg:#0b1020;--panel:#151d33;--panel2:#1d2945;--text:#f4f7ff;--muted:#aab6d3;--accent:#7c5cff;--danger:#ff647c;--line:#2b3858}
+:root{
+ --bg:#0b1020;--panel:#151d33;--panel2:#1d2945;
+ --text:#f4f7ff;--muted:#aab6d3;--accent:#7c5cff;
+ --danger:#ff647c;--line:#2b3858;
+}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(135deg,#0b1020,#171332);color:var(--text);font:16px Arial,sans-serif;min-height:100vh}
-header{padding:22px 18px;text-align:center;background:#111a30;border-bottom:1px solid var(--line)}
+body{
+ margin:0;background:linear-gradient(135deg,#0b1020,#171332);
+ color:var(--text);font:16px Arial,sans-serif;min-height:100vh
+}
+header{
+ padding:22px 18px;text-align:center;background:#111a30;
+ border-bottom:1px solid var(--line)
+}
 .brand{display:flex;align-items:center;justify-content:center;gap:14px}
 .brand img{width:94px;height:94px;object-fit:contain}
 .brand h1{margin:0 0 7px;font-size:30px}
 header p{margin:0;color:var(--muted)}
 nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:16px}
-button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--accent);color:white}
+button{
+ border:0;border-radius:10px;padding:11px 16px;font-weight:700;
+ cursor:pointer;background:var(--accent);color:white
+}
 button.secondary{background:#34415f}
 button.danger{background:#b8324b}
 button.success{background:#128a81}
 main{width:min(1100px,94%);margin:12px auto 50px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 12px 30px #0003}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:16px;padding:20px;margin-bottom:18px;
+ box-shadow:0 12px 30px #0003
+}
 h2{margin-top:0}
 label{display:block;color:var(--muted);font-size:14px;margin:12px 0 6px}
-input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#0d1529;color:white}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
-.candidate{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
-.candidate img{width:140px;height:180px;object-fit:cover;border-radius:9px;background:#10182c;border:2px solid #d9b45c}
+input,select{
+ width:100%;padding:11px;border:1px solid var(--line);
+ border-radius:9px;background:#0d1529;color:white
+}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:15px
+}
+.candidate{
+ background:var(--panel2);border:1px solid var(--line);
+ border-radius:14px;padding:14px;text-align:center
+}
+.candidate img{
+ width:140px;height:180px;object-fit:cover;border-radius:9px;
+ background:#10182c;border:2px solid #d9b45c
+}
 .candidate h3{margin:10px 0 5px}
 .muted{color:var(--muted)}
-.tag{display:inline-block;background:#3a2e70;color:#d9d0ff;padding:5px 9px;border-radius:20px;font-size:12px}
+.tag{
+ display:inline-block;background:#3a2e70;color:#d9d0ff;
+ padding:5px 9px;border-radius:20px;font-size:12px
+}
 .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .hidden{display:none!important}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .notice{padding:12px;border-radius:10px;background:#102e39;color:#a9fff5;margin:12px 0}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
-.result-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+
+/* Animated voting results */
+.result-card{
+ padding:14px;margin:12px 0;background:var(--panel2);
+ border:1px solid var(--line);border-radius:12px;
+ animation:resultEnter .55s ease both
+}
+.result-card.winner{
+ border-color:#d9b45c;
+ box-shadow:0 0 0 1px #d9b45c55,0 8px 24px #d9b45c18
+}
+.result-card.winner .candidate-result-name:after{
+ content:'  ★ TOP';color:#f2d58b;font-size:11px;font-weight:700
+}
+.result-row{
+ display:flex;justify-content:space-between;gap:12px;
+ padding:0 0 10px;border:0
+}
+.result-count{font-variant-numeric:tabular-nums;color:#f2d58b}
+.progress-track{
+ height:11px;background:#0b1326;border-radius:99px;
+ overflow:hidden;margin-top:10px
+}
+.progress-fill{
+ height:100%;width:0;
+ background:linear-gradient(90deg,#6650db,#a18bff);
+ border-radius:99px;
+ transition:width 1.15s cubic-bezier(.2,.75,.25,1)
+}
+.result-card.winner .progress-fill{
+ background:linear-gradient(90deg,#b8862d,#ffe19a)
+}
+.result-meta{
+ display:flex;justify-content:space-between;gap:10px;
+ margin-top:7px;font-size:12px;color:var(--muted)
+}
+@keyframes resultEnter{
+ from{opacity:0;transform:translateY(12px)}
+ to{opacity:1;transform:translateY(0)}
+}
 .small{font-size:13px;color:var(--muted)}
-@media(max-width:600px){.row{grid-template-columns:1fr}.brand img{width:75px;height:75px}.brand h1{font-size:25px}}
+@media(max-width:600px){
+ .row{grid-template-columns:1fr}
+ .brand img{width:75px;height:75px}
+ .brand h1{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+ .result-card{animation:none}
+ .progress-fill{transition:none}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -60,6 +141,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </nav>
 
 <main>
+
 <section id="voteSection" class="panel">
  <h2>Cast your vote</h2>
  <p class="muted">Choose a candidate and press Vote.</p>
@@ -73,13 +155,16 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </section>
 
 <section id="adminSection" class="panel hidden">
+
  <div id="loginBox">
   <h2>Admin login</h2>
   <label for="email">Email</label>
   <input id="email" type="email" autocomplete="username" placeholder="Admin email">
   <label for="password">Password</label>
   <input id="password" type="password" autocomplete="current-password" placeholder="Password">
-  <div class="actions"><button onclick="login()">Login</button></div>
+  <div class="actions">
+   <button onclick="login()">Login</button>
+  </div>
  </div>
 
  <div id="adminPanel" class="hidden">
@@ -94,6 +179,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
   <form id="candidateForm">
    <input type="hidden" id="candidateId">
+
    <div class="row">
     <div>
      <label for="candidateName">Candidate name</label>
@@ -135,6 +221,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   <div id="adminCandidates" class="grid"></div>
  </div>
 </section>
+
 </main>
 
 <script>
@@ -221,7 +308,7 @@ function imageFor(c){
  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="350" height="450"><rect width="100%" height="100%" fill="#263452"/><text x="50%" y="52%" fill="#dbe5ff" font-size="24" text-anchor="middle">No Photo</text></svg>');
 }
 
-/* Automatically center-crop the uploaded photo to 350 x 450. */
+/* Automatically center-crop uploaded photos to 350 x 450. */
 async function readPhoto(file){
  if(!file)return '';
  if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');
@@ -229,22 +316,18 @@ async function readPhoto(file){
 
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
-
   reader.onerror=()=>reject(new Error('Could not read the photo.'));
   reader.onload=()=>{
    const img=new Image();
-
    img.onerror=()=>reject(new Error('This photo could not be opened.'));
    img.onload=()=>{
     const canvas=document.createElement('canvas');
     const ctx=canvas.getContext('2d');
-
     canvas.width=350;
     canvas.height=450;
 
     const targetRatio=350/450;
     const sourceRatio=img.width/img.height;
-
     let sx=0,sy=0,sw=img.width,sh=img.height;
 
     if(sourceRatio>targetRatio){
@@ -258,10 +341,8 @@ async function readPhoto(file){
     ctx.drawImage(img,sx,sy,sw,sh,0,0,350,450);
     resolve(canvas.toDataURL('image/jpeg',0.88));
    };
-
    img.src=reader.result;
   };
-
   reader.readAsDataURL(file);
  });
 }
@@ -287,27 +368,77 @@ function castVote(id){
  if(!c)return;
 
  votes[id]=(Number(votes[id])||0)+1;
- if(!save()){votes[id]-=1;return}
+ if(!save()){
+  votes[id]-=1;
+  return;
+ }
 
  alert('Your vote for '+c.name+' has been counted.');
  renderResults();
 }
 
+/* Animated results: count-up numbers, progress bars and top candidate highlight. */
 function renderResults(){
  const area=document.getElementById('results');
 
  area.innerHTML=POSITIONS.map(position=>{
   const list=candidates.filter(c=>c.position===position)
-   .sort((a,b)=>(votes[b.id]||0)-(votes[a.id]||0));
+   .sort((a,b)=>(Number(votes[b.id])||0)-(Number(votes[a.id])||0));
+
+  const total=list.reduce((sum,c)=>sum+(Number(votes[c.id])||0),0);
+  const highest=list.length?Math.max(...list.map(c=>Number(votes[c.id])||0)):0;
 
   return `<h3>${escapeHtml(position)}</h3>
-  ${list.length?list.map(c=>`
-   <div class="result-row">
-    <span>${escapeHtml(c.name)}</span>
-    <strong>${Number(votes[c.id])||0} votes</strong>
-   </div>`).join(''):'<p class="muted">No candidates.</p>'}
+  ${list.length?list.map((c,index)=>{
+   const count=Number(votes[c.id])||0;
+   const percent=total?Math.round(count/total*100):0;
+   const isWinner=highest>0&&count===highest;
+
+   return `
+   <div class="result-card ${isWinner?'winner':''}" style="animation-delay:${Math.min(index*70,350)}ms">
+    <div class="result-row">
+     <strong class="candidate-result-name">${escapeHtml(c.name)}</strong>
+     <strong class="result-count"><span class="count-up" data-target="${count}">0</span> votes</strong>
+    </div>
+    <div class="progress-track" role="progressbar" aria-label="${escapeHtml(c.name)} vote share" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}">
+     <div class="progress-fill" data-width="${percent}"></div>
+    </div>
+    <div class="result-meta">
+     <span>${percent}% of votes for this position</span>
+     <span>${count} / ${total} votes</span>
+    </div>
+   </div>`;
+  }).join(''):'<p class="muted">No candidates.</p>'}
   <hr>`;
  }).join('');
+
+ const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+ area.querySelectorAll('.count-up').forEach(el=>{
+  const target=Number(el.dataset.target)||0;
+  if(reduceMotion){
+   el.textContent=target;
+   return;
+  }
+
+  const duration=850;
+  const startTime=performance.now();
+
+  function tick(now){
+   const progress=Math.min((now-startTime)/duration,1);
+   const eased=1-Math.pow(1-progress,3);
+   el.textContent=Math.round(target*eased);
+   if(progress<1)requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+ });
+
+ requestAnimationFrame(()=>{
+  area.querySelectorAll('.progress-fill').forEach(bar=>{
+   bar.style.width=(Number(bar.dataset.width)||0)+'%';
+  });
+ });
 }
 
 function login(){
@@ -444,5 +575,6 @@ function renderAdmin(){
 renderStudents();
 renderResults();
 </script>
+
 </body>
 </html>
