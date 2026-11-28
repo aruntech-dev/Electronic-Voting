@@ -3,57 +3,72 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SchoolVote - Election</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SchoolVote - School Election</title>
 <style>
+:root{
+ --bg:#060816;--panel:#111a36;--line:#ffffff20;
+ --text:#fff;--muted:#abb4d7;--a:#795cff;--b:#20d3ee;
+}
 *{box-sizing:border-box}
 body{
- margin:0;font-family:Arial,sans-serif;color:white;
- background:linear-gradient(135deg,#07091b,#171044,#042d42);
- min-height:100vh;
+ margin:0;background:radial-gradient(circle at top left,#30236d,transparent 35%),
+ linear-gradient(135deg,#050714,#101a38,#050714);
+ color:var(--text);font-family:Arial,sans-serif;min-height:100vh
 }
-.wrap{width:94%;max-width:1150px;margin:auto;padding:20px 0 50px}
+.wrap{width:94%;max-width:1150px;margin:auto;padding:20px 0 60px}
 header{display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:25px;font-weight:bold}
-.brand span{color:#20d3ee}
-a{color:#9fefff}
+.brand{font-size:25px;font-weight:900}
+.brand span{color:var(--b)}
+button{
+ padding:12px 16px;border:0;border-radius:10px;
+ background:linear-gradient(90deg,var(--a),var(--b));
+ color:white;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea{
+ width:100%;padding:13px;margin:7px 0 13px;
+ border-radius:10px;border:1px solid var(--line);
+ background:#080e25;color:white;font-size:15px
+}
+label{font-size:13px;color:var(--muted)}
 .panel{
- background:#101832e8;border:1px solid #ffffff22;
- border-radius:20px;padding:22px;margin-top:18px;
+ background:#111a36eF;border:1px solid var(--line);
+ padding:22px;border-radius:20px;margin-top:18px
 }
 .hero{text-align:center;padding:35px 15px}
 .hero h1{font-size:clamp(32px,6vw,55px);color:#a9eaff}
-.muted{color:#abb4d7}
+.muted{color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
 .candidate{
- background:#080e25;border:1px solid #ffffff20;
- padding:12px;border-radius:17px;text-align:center;
+ background:#080e25;border:1px solid var(--line);
+ padding:12px;border-radius:17px;overflow:hidden
 }
-.photo{
- width:100%;aspect-ratio:1;object-fit:cover;
- border-radius:12px;background:#202a48;
-}
-.name{font-size:19px;font-weight:bold;margin:12px}
-button{
- cursor:pointer;border:0;border-radius:10px;padding:12px 16px;
- color:white;font-weight:bold;background:linear-gradient(90deg,#7655ff,#18cbe7);
-}
-.vote{width:100%}
-button:disabled{opacity:.5;cursor:not-allowed}
+.photo{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#202a48}
+.name{font-size:19px;font-weight:bold;margin:12px 0 5px}
+.vote{width:100%;margin-top:10px}
 .notice{padding:13px;background:#ffffff10;border-radius:10px;margin:12px 0}
 .hidden{display:none!important}
+.admin-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.smallbtn{padding:9px 12px}
+.danger{background:#b72e48}
+.secondary{background:#394365}
+.preview{width:130px;height:130px;object-fit:cover;border-radius:12px;display:block;margin:10px 0}
+.candidate-admin{display:flex;gap:12px;align-items:center}
+.candidate-admin img{width:75px;height:75px;object-fit:cover;border-radius:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 .modalbg{
- position:fixed;inset:0;background:#000c;
- display:grid;place-items:center;padding:20px;z-index:10;
+ position:fixed;inset:0;background:#000c;z-index:10;
+ display:grid;place-items:center;padding:20px
 }
 .modal{width:min(420px,100%);text-align:center}
-input{
- width:100%;padding:13px;margin:8px 0;
- background:#080e25;color:white;border:1px solid #ffffff30;
- border-radius:10px;
+@media(max-width:550px){
+ .wrap{padding-top:12px}
+ .panel{padding:15px}
+ .grid{grid-template-columns:1fr 1fr;gap:9px}
+ .candidate{padding:8px}
+ .name{font-size:15px}
 }
-.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:550px){.grid{grid-template-columns:1fr 1fr}.panel{padding:14px}.name{font-size:15px}.admin-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -61,7 +76,7 @@ input{
 
 <header>
  <div class="brand">🏫 School<span>Vote</span></div>
- <a href="#" onclick="showAdmin()">Admin</a>
+ <button onclick="toggleAdmin()">Admin Panel</button>
 </header>
 
 <section class="panel hero">
@@ -70,126 +85,495 @@ input{
  <p class="muted">Choose your favorite candidate and cast your vote!</p>
 </section>
 
+<!-- STUDENT VOTING AREA -->
 <section class="panel">
  <h2>Meet Our Candidates</h2>
- <p class="muted">Select one candidate to cast your vote.</p>
- <div id="candidateGrid" class="grid"></div>
- <div id="message" class="notice hidden"></div>
+ <p class="muted">Select one candidate to vote.</p>
+ <div id="studentGrid" class="grid"></div>
+ <div id="studentMessage" class="notice hidden"></div>
 </section>
 
+<!-- ADMIN AREA -->
 <section id="adminPanel" class="panel hidden">
- <h2>Admin Login</h2>
- <div id="login">
-  <input id="email" type="email" placeholder="Admin email">
-  <input id="password" type="password" placeholder="Admin password">
+ <div id="loginArea">
+  <h2>🔐 Admin Login</h2>
+  <p class="muted">Login to manage your school election.</p>
+
+  <label>Admin Email</label>
+  <input id="adminEmail" type="email" placeholder="Enter admin email">
+
+  <label>Password</label>
+  <input id="adminPassword" type="password" placeholder="Enter password">
+
   <button onclick="login()">Login</button>
-  <p id="loginMsg" class="muted"></p>
+  <p id="loginMessage" class="muted"></p>
  </div>
 
- <div id="dashboard" class="hidden">
-  <h2>Election Dashboard</h2>
-  <p>Total votes: <strong id="total">0</strong></p>
-  <div id="results"></div>
-  <button onclick="logout()">Logout</button>
+ <div id="adminDashboard" class="hidden">
+  <h2>⚙️ Admin Dashboard</h2>
+
+  <div class="tabs">
+   <button onclick="showTab('manage')">Manage Candidates</button>
+   <button onclick="showTab('results')">Voting Results</button>
+   <button class="secondary" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- CANDIDATE MANAGEMENT -->
+  <div id="manageTab">
+   <h3>➕ Add / Edit Candidate</h3>
+   <p class="muted">You can add a maximum of 20 candidates.</p>
+
+   <form id="candidateForm">
+    <input type="hidden" id="editId">
+
+    <label>Candidate Name</label>
+    <input id="candidateName" type="text"
+     placeholder="Enter candidate full name" required maxlength="60">
+
+    <label>Candidate Class</label>
+    <input id="candidateClass" type="text"
+     placeholder="Example: Class 10">
+
+    <label>Candidate Photo</label>
+    <input id="candidatePhoto" type="file"
+     accept="image/*">
+
+    <img id="preview" class="preview hidden" alt="Photo preview">
+
+    <p class="muted small">
+     Upload JPG, PNG or another supported image. Maximum size: 2 MB.
+     When editing, leave the photo empty to keep the current photo.
+    </p>
+
+    <button type="submit" id="saveButton">Add Candidate</button>
+    <button type="button" class="secondary" onclick="resetForm()">Clear</button>
+   </form>
+
+   <hr style="border-color:#ffffff20;margin:25px 0">
+
+   <h3>All Candidates (<span id="candidateCount">0</span>/20)</h3>
+   <div id="adminCandidates"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsTab" class="hidden">
+   <h3>📊 Election Results</h3>
+   <div class="notice">Total votes: <strong id="totalVotes">0</strong></div>
+   <div id="resultsList"></div>
+  </div>
  </div>
 </section>
+
 </div>
 
-<div id="modal" class="modalbg hidden">
+<!-- CONFIRM VOTE -->
+<div id="voteModal" class="modalbg hidden">
  <div class="panel modal">
   <h2>Confirm Your Vote</h2>
-  <p id="confirmText"></p>
+  <p id="voteText"></p>
   <p class="muted">Are you sure you want to vote for this candidate?</p>
   <button onclick="confirmVote()">Confirm Vote</button>
-  <button onclick="closeModal()" style="background:#555">Cancel</button>
+  <button class="secondary" onclick="closeVote()">Cancel</button>
  </div>
 </div>
 
 <script>
-const candidates=Array.from({length:20},(_,i)=>({
- id:i+1,
- name:"Candidate "+(i+1),
- photo:"https://placehold.co/400x400/171d3d/ffffff?text=Candidate+"+(i+1)
-}));
+// =====================================
+// DEMO ADMIN CREDENTIALS
+// Change these before testing.
+// Client-side credentials are NOT secure.
+// =====================================
 
-// Demonstration only: browser-local voting data.
-let votes=JSON.parse(localStorage.getItem("schoolVotes")||"{}");
-let voted=localStorage.getItem("schoolVoted")==="true";
-let selected=null;
+const ADMIN_EMAIL = "admin@school.com";
+const ADMIN_PASSWORD = "admin123";
 
-function render(){
- const grid=document.getElementById("candidateGrid");
- grid.innerHTML=candidates.map(c=>`
- <article class="candidate">
-  <img class="photo" src="${c.photo}" alt="${c.name}">
-  <div class="name">${c.name}</div>
-  <button class="vote" onclick="selectCandidate(${c.id})"
-   ${voted?"disabled":""}>
-   ${voted?"Voting closed":"Vote for "+c.name}
-  </button>
- </article>`).join("");
-}
-function selectCandidate(id){
- if(voted){showMessage("You have already voted.");return;}
- selected=id;
- document.getElementById("confirmText").textContent=
- "You selected "+candidates[id-1].name;
- document.getElementById("modal").classList.remove("hidden");
-}
-function closeModal(){
- document.getElementById("modal").classList.add("hidden");
- selected=null;
-}
-function confirmVote(){
- if(!selected||voted)return;
- votes[selected]=(votes[selected]||0)+1;
- localStorage.setItem("schoolVotes",JSON.stringify(votes));
- localStorage.setItem("schoolVoted","true");
- voted=true;
- closeModal();
- render();
- showMessage("Your vote has been saved successfully!");
-}
-function showMessage(text){
- const m=document.getElementById("message");
- m.textContent=text;
- m.classList.remove("hidden");
-}
+// =====================================
+// DATA STORAGE
+// =====================================
 
-// Demo admin credentials: CHANGE BEFORE USE.
-// Not secure: client-side credentials can be inspected.
-const ADMIN_EMAIL="admin@school.com";
-const ADMIN_PASSWORD="admin123";
+const CANDIDATE_KEY = "schoolvote_candidates_v1";
+const VOTE_KEY = "schoolvote_votes_v1";
+const VOTED_KEY = "schoolvote_voted_v1";
 
-function showAdmin(){
- document.getElementById("adminPanel").classList.toggle("hidden");
-}
-function login(){
- const email=document.getElementById("email").value;
- const password=document.getElementById("password").value;
- if(email===ADMIN_EMAIL&&password===ADMIN_PASSWORD){
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  showResults();
- }else{
-  document.getElementById("loginMsg").textContent="Incorrect email or password.";
+function readData(key, fallback) {
+ try {
+  const value = localStorage.getItem(key);
+  return value ? JSON.parse(value) : fallback;
+ } catch {
+  return fallback;
  }
 }
-function showResults(){
- let total=0;
- candidates.forEach(c=>total+=Number(votes[c.id]||0));
- document.getElementById("total").textContent=total;
- document.getElementById("results").innerHTML=candidates.map(c=>`
- <div class="notice">
-  <strong>${c.name}</strong>
-  <span style="float:right">${votes[c.id]||0} votes</span>
- </div>`).join("");
+
+let candidates = readData(CANDIDATE_KEY, []);
+let votes = readData(VOTE_KEY, {});
+let selectedCandidate = null;
+let isAdmin = false;
+
+function saveCandidates() {
+ localStorage.setItem(CANDIDATE_KEY, JSON.stringify(candidates));
 }
-function logout(){
- document.getElementById("dashboard").classList.add("hidden");
- document.getElementById("login").classList.remove("hidden");
+
+function saveVotes() {
+ localStorage.setItem(VOTE_KEY, JSON.stringify(votes));
 }
-render();
+
+function escapeHTML(value) {
+ return String(value || "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#039;"
+ })[char]);
+}
+
+function hasVoted() {
+ return localStorage.getItem(VOTED_KEY) === "true";
+}
+
+// =====================================
+// STUDENT PAGE
+// =====================================
+
+function renderStudents() {
+ const grid = document.getElementById("studentGrid");
+
+ if (!candidates.length) {
+  grid.innerHTML =
+   '<div class="notice">No candidates have been added yet. Please wait for the administrator.</div>';
+  return;
+ }
+
+ grid.innerHTML = candidates.map(c => `
+  <article class="candidate">
+   <img class="photo"
+    src="${c.photo || ""}" alt="${escapeHTML(c.name)}">
+   <div class="name">${escapeHTML(c.name)}</div>
+   <div class="muted">${escapeHTML(c.className || "")}</div>
+   <button class="vote"
+    onclick="selectCandidate('${c.id}')"
+    ${hasVoted() ? "disabled" : ""}>
+    ${hasVoted() ? "Voting completed" : "Vote for "+escapeHTML(c.name)}
+   </button>
+  </article>
+ `).join("");
+}
+
+// =====================================
+// VOTING
+// =====================================
+
+function selectCandidate(id) {
+ if (hasVoted()) {
+  showMessage("You have already voted on this browser.");
+  return;
+ }
+
+ selectedCandidate = id;
+ const candidate = candidates.find(c => c.id === id);
+
+ if (!candidate) return;
+
+ document.getElementById("voteText").textContent =
+  "You selected " + candidate.name + ". Confirm your choice?";
+
+ document.getElementById("voteModal").classList.remove("hidden");
+}
+
+function closeVote() {
+ document.getElementById("voteModal").classList.add("hidden");
+ selectedCandidate = null;
+}
+
+function confirmVote() {
+ if (!selectedCandidate || hasVoted()) return;
+
+ if (!candidates.some(c => c.id === selectedCandidate)) {
+  closeVote();
+  return;
+ }
+
+ votes[selectedCandidate] = (Number(votes[selectedCandidate]) || 0) + 1;
+
+ saveVotes();
+ localStorage.setItem(VOTED_KEY, "true");
+
+ closeVote();
+ renderStudents();
+
+ showMessage("✓ Your vote has been recorded successfully!");
+}
+
+function showMessage(message) {
+ const box = document.getElementById("studentMessage");
+ box.textContent = message;
+ box.classList.remove("hidden");
+}
+
+// =====================================
+// ADMIN LOGIN
+// =====================================
+
+function toggleAdmin() {
+ document.getElementById("adminPanel").classList.toggle("hidden");
+}
+
+function login() {
+ const email = document.getElementById("adminEmail").value.trim();
+ const password = document.getElementById("adminPassword").value;
+
+ if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+  isAdmin = true;
+
+  document.getElementById("loginArea").classList.add("hidden");
+  document.getElementById("adminDashboard").classList.remove("hidden");
+
+  renderAdmin();
+ } else {
+  document.getElementById("loginMessage").textContent =
+   "Incorrect email or password!";
+ }
+}
+
+function logout() {
+ isAdmin = false;
+
+ document.getElementById("adminDashboard").classList.add("hidden");
+ document.getElementById("loginArea").classList.remove("hidden");
+
+ document.getElementById("adminPassword").value = "";
+}
+
+// =====================================
+// ADMIN TABS
+// =====================================
+
+function showTab(tab) {
+ document.getElementById("manageTab").classList.toggle("hidden", tab !== "manage");
+ document.getElementById("resultsTab").classList.toggle("hidden", tab !== "results");
+
+ if (tab === "results") renderResults();
+}
+
+// =====================================
+// PHOTO UPLOAD
+// =====================================
+
+let uploadedPhoto = "";
+
+document.getElementById("candidatePhoto").addEventListener("change", function() {
+ const file = this.files[0];
+
+ if (!file) {
+  uploadedPhoto = "";
+  return;
+ }
+
+ if (!file.type.startsWith("image/")) {
+  alert("Please select an image file.");
+  this.value = "";
+  return;
+ }
+
+ if (file.size > 2 * 1024 * 1024) {
+  alert("Image must be smaller than 2 MB.");
+  this.value = "";
+  return;
+ }
+
+ const reader = new FileReader();
+
+ reader.onload = function(e) {
+  uploadedPhoto = e.target.result;
+  const preview = document.getElementById("preview");
+  preview.src = uploadedPhoto;
+  preview.classList.remove("hidden");
+ };
+
+ reader.readAsDataURL(file);
+});
+
+// =====================================
+// ADD / EDIT CANDIDATE
+// =====================================
+
+document.getElementById("candidateForm").addEventListener("submit", function(e) {
+ e.preventDefault();
+
+ if (!isAdmin) return;
+
+ const id = document.getElementById("editId").value;
+ const name = document.getElementById("candidateName").value.trim();
+ const className = document.getElementById("candidateClass").value.trim();
+
+ if (!name) {
+  alert("Please enter candidate name.");
+  return;
+ }
+
+ if (id) {
+  const candidate = candidates.find(c => c.id === id);
+
+  if (!candidate) return;
+
+  candidate.name = name;
+  candidate.className = className;
+
+  if (uploadedPhoto) candidate.photo = uploadedPhoto;
+
+ } else {
+  if (candidates.length >= 20) {
+   alert("Maximum 20 candidates allowed!");
+   return;
+  }
+
+  if (!uploadedPhoto) {
+   alert("Please upload a candidate photo.");
+   return;
+  }
+
+  candidates.push({
+   id: "candidate_" + Date.now() + "_" + Math.random().toString(36).slice(2,7),
+   name,
+   className,
+   photo: uploadedPhoto
+  });
+ }
+
+ try {
+  saveCandidates();
+ } catch(error) {
+  alert("Could not save candidate. Browser storage may be full. Try a smaller photo.");
+  return;
+ }
+
+ resetForm();
+ renderAdmin();
+ renderStudents();
+
+ alert(id ? "Candidate updated!" : "Candidate added successfully!");
+});
+
+function resetForm() {
+ document.getElementById("candidateForm").reset();
+ document.getElementById("editId").value = "";
+ document.getElementById("preview").classList.add("hidden");
+ document.getElementById("saveButton").textContent = "Add Candidate";
+ uploadedPhoto = "";
+}
+
+// =====================================
+// EDIT CANDIDATE
+// =====================================
+
+function editCandidate(id) {
+ if (!isAdmin) return;
+
+ const c = candidates.find(x => x.id === id);
+ if (!c) return;
+
+ document.getElementById("editId").value = c.id;
+ document.getElementById("candidateName").value = c.name;
+ document.getElementById("candidateClass").value = c.className || "";
+
+ uploadedPhoto = "";
+
+ const preview = document.getElementById("preview");
+ preview.src = c.photo;
+ preview.classList.remove("hidden");
+
+ document.getElementById("saveButton").textContent = "Update Candidate";
+
+ document.getElementById("manageTab").scrollIntoView({behavior:"smooth"});
+}
+
+// =====================================
+// DELETE CANDIDATE
+// =====================================
+
+function deleteCandidate(id) {
+ if (!isAdmin) return;
+
+ if ((Number(votes[id]) || 0) > 0) {
+  alert("This candidate already has votes. Keep the candidate to preserve election results.");
+  return;
+ }
+
+ if (!confirm("Are you sure you want to delete this candidate?")) return;
+
+ candidates = candidates.filter(c => c.id !== id);
+
+ saveCandidates();
+ renderAdmin();
+ renderStudents();
+}
+
+// =====================================
+// ADMIN CANDIDATE LIST
+// =====================================
+
+function renderAdmin() {
+ if (!isAdmin) return;
+
+ document.getElementById("candidateCount").textContent = candidates.length;
+
+ const box = document.getElementById("adminCandidates");
+
+ if (!candidates.length) {
+  box.innerHTML = '<div class="notice">No candidates added. Add your first candidate above.</div>';
+  return;
+ }
+
+ box.innerHTML = candidates.map(c => `
+  <div class="notice candidate-admin">
+   <img src="${c.photo}" alt="">
+   <div style="flex:1;min-width:0">
+    <strong>${escapeHTML(c.name)}</strong>
+    <div class="muted">${escapeHTML(c.className || "")}</div>
+   </div>
+   <div class="admin-buttons">
+    <button class="smallbtn" onclick="editCandidate('${c.id}')">Edit</button>
+    <button class="smallbtn danger" onclick="deleteCandidate('${c.id}')">Delete</button>
+   </div>
+  </div>
+ `).join("");
+}
+
+// =====================================
+// VOTING RESULTS
+// =====================================
+
+function renderResults() {
+ if (!isAdmin) return;
+
+ let total = 0;
+
+ candidates.forEach(c => {
+  total += Number(votes[c.id]) || 0;
+ });
+
+ document.getElementById("totalVotes").textContent = total;
+
+ const box = document.getElementById("resultsList");
+
+ box.innerHTML = candidates.map(c => {
+  const count = Number(votes[c.id]) || 0;
+  const percent = total ? (count / total * 100).toFixed(1) : 0;
+
+  return `
+   <div class="notice">
+    <strong>${escapeHTML(c.name)}</strong>
+    <span style="float:right">${count} votes (${percent}%)</span>
+    <div style="height:9px;background:#ffffff18;border-radius:10px;margin-top:12px;overflow:hidden">
+     <div style="height:100%;width:${percent}%;background:linear-gradient(90deg,#795cff,#20d3ee)"></div>
+    </div>
+   </div>
+  `;
+ }).join("");
+}
+
+// =====================================
+// INITIAL LOAD
+// =====================================
+
+renderStudents();
 </script>
 </body>
 </html>
