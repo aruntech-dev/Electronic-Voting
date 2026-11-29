@@ -70,6 +70,31 @@ input,select{
 .notice{padding:12px;border-radius:10px;background:#102e39;color:#a9fff5;margin:12px 0}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
+/* Voting booths */
+.booth{
+ background:#111a30;
+ border:1px solid var(--line);
+ border-radius:15px;
+ padding:17px;
+ margin:18px 0;
+}
+.booth h3{margin:0 0 14px;font-size:19px}
+.booth.green{border-left:5px solid #20bd78}
+.booth.blue{border-left:5px solid #438cff}
+.booth.yellow{border-left:5px solid #e7c44e}
+.booth.red{border-left:5px solid #ff647c}
+.booth.head{border-left:5px solid #a18bff}
+.booth-subtitle{
+ color:var(--muted);
+ font-size:13px;
+ margin:-7px 0 14px;
+}
+.booth-divider{
+ border:0;
+ border-top:1px solid var(--line);
+ margin:18px 0;
+}
+
 /* Animated voting results */
 .result-card{
  padding:14px;margin:12px 0;background:var(--panel2);
@@ -144,9 +169,48 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
 <section id="voteSection" class="panel">
  <h2>Cast your vote</h2>
- <p class="muted">Choose a candidate and press Vote.</p>
- <div id="studentCandidates" class="grid"></div>
- <div id="noCandidates" class="notice hidden">No candidates have been added yet.</div>
+ <p class="muted">Choose your voting booth and select a candidate.</p>
+
+ <div class="booth green">
+  <h3>🟢 Green House Captain Booth</h3>
+  <p class="booth-subtitle">Vote for your Green House Captain.</p>
+  <div id="boothGreen" class="grid"></div>
+ </div>
+
+ <div class="booth blue">
+  <h3>🔵 Blue House Captain Booth</h3>
+  <p class="booth-subtitle">Vote for your Blue House Captain.</p>
+  <div id="boothBlue" class="grid"></div>
+ </div>
+
+ <div class="booth yellow">
+  <h3>🟡 Yellow House Captain Booth</h3>
+  <p class="booth-subtitle">Vote for your Yellow House Captain.</p>
+  <div id="boothYellow" class="grid"></div>
+ </div>
+
+ <div class="booth red">
+  <h3>🔴 Red House Captain Booth</h3>
+  <p class="booth-subtitle">Vote for your Red House Captain.</p>
+  <div id="boothRed" class="grid"></div>
+ </div>
+
+ <div class="booth head">
+  <h3>🎓 Head Boy & Head Girl Booth</h3>
+  <p class="booth-subtitle">Both elections are available in this booth.</p>
+
+  <h3>Head Boy Candidates</h3>
+  <div id="boothHeadBoy" class="grid"></div>
+
+  <hr class="booth-divider">
+
+  <h3>Head Girl Candidates</h3>
+  <div id="boothHeadGirl" class="grid"></div>
+ </div>
+
+ <div id="noCandidates" class="notice hidden">
+  No candidates have been added yet.
+ </div>
 </section>
 
 <section id="resultsSection" class="panel hidden">
@@ -347,20 +411,38 @@ async function readPhoto(file){
  });
 }
 
+/* Render each position in its own booth. */
 function renderStudents(){
- const area=document.getElementById('studentCandidates');
- document.getElementById('noCandidates').classList.toggle('hidden',candidates.length!==0);
+ const booths={
+  'Green House Captain':'boothGreen',
+  'Blue House Captain':'boothBlue',
+  'Yellow House Captain':'boothYellow',
+  'Red House Captain':'boothRed',
+  'Head Boy':'boothHeadBoy',
+  'Head Girl':'boothHeadGirl'
+ };
 
- area.innerHTML=candidates.map(c=>`
- <article class="candidate">
-  <img src="${imageFor(c)}" alt="Photo of ${escapeHtml(c.name)}">
-  <h3>${escapeHtml(c.name)}</h3>
-  <p class="muted">${escapeHtml(c.className||'')}</p>
-  <span class="tag">${escapeHtml(c.position)}</span>
-  <div class="actions">
-   <button class="success" onclick="castVote('${c.id}')">Vote for ${escapeHtml(c.name)}</button>
-  </div>
- </article>`).join('');
+ let total=0;
+
+ Object.entries(booths).forEach(([position,elementId])=>{
+  const area=document.getElementById(elementId);
+  const list=candidates.filter(c=>c.position===position);
+  total+=list.length;
+
+  area.innerHTML=list.map(c=>`
+   <article class="candidate">
+    <img src="${imageFor(c)}" alt="Photo of ${escapeHtml(c.name)}">
+    <h3>${escapeHtml(c.name)}</h3>
+    <p class="muted">${escapeHtml(c.className||'')}</p>
+    <span class="tag">${escapeHtml(c.position)}</span>
+    <div class="actions">
+     <button class="success" onclick="castVote('${c.id}')">Vote for ${escapeHtml(c.name)}</button>
+    </div>
+   </article>`).join('')||
+   '<p class="muted">No candidates added for this position yet.</p>';
+ });
+
+ document.getElementById('noCandidates').classList.toggle('hidden',total!==0);
 }
 
 function castVote(id){
